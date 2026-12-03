@@ -1,0 +1,27 @@
+{
+  "id": "music",
+  "name": "ORG Music (BETA)",
+  "version": "BETA 0.94.294B",
+  "minimumOSVersion": "1.1.0",
+  "compatibleOS": "ORG OS 1.1+",
+  "description": "Play audio files locally with a queue and playback controls.",
+  "entry": "index.html",
+  "category": "Media",
+  "icon": "🎵",
+  "features": [
+    "light-dark-theme",
+    "widgets",
+    "Plays Audio and Music",
+    "mp3, WAV, AIFF, and more"
+  ],
+  "widgets": [
+    {
+      "id": "music-overview",
+      "title": "ORG Music widget",
+      "description": "Compact at-a-glance view provided by ORG Music"
+    }
+  ],
+  "permissions": [
+    "local-audio-files"
+  ]
+}
