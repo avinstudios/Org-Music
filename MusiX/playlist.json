@@ -1,0 +1,132 @@
+{
+  "name": "MusiX",
+  "version": 1,
+  "description": "The ORG Music Marketplace.",
+  "tracks": [
+    {
+      "title": "Aria Math",
+      "artist": "C418",
+      "src": "Aria Math by C418.mp3"
+    },
+    {
+      "title": "Bad Habits",
+      "artist": "Steve Lacy",
+      "src": "Bad Habits by Steve Lacy.mp3"
+    },
+    {
+      "title": "Bella Ciao",
+      "artist": "Unknown",
+      "src": "Bella Ciao.mp3"
+    },
+    {
+      "title": "Moog City",
+      "artist": "C418",
+      "src": "Moog City by C418.mp3"
+    },
+    {
+      "title": "Moog City 2",
+      "artist": "C418",
+      "src": "Moog City 2 by C418.mp3"
+    },
+    {
+      "title": "Notions",
+      "artist": "The Rare Occasions",
+      "src": "Notions by The Rare Occasions.mp3"
+    },
+    {
+      "title": "Sweden",
+      "artist": "C418",
+      "src": "Sweden by C418.mp3"
+    },
+    {
+      "title": "Taswell",
+      "artist": "C418",
+      "src": "Taswell by C418.mp3"
+    },
+    {
+      "title": "Mice on Venus",
+      "artist": "C418",
+      "src": "Mice on Venus by C418.mp3"
+    },
+    {
+      "title": "Thunder",
+      "artist": "Imagine Dragons",
+      "src": "Thunder by Imagine Dragons.mp3"
+    },
+    {
+      "title": "Demons",
+      "artist": "Imagine Dragons",
+      "src": "Demons by Imagine Dragons.mp3"
+    },
+    {
+      "title": "Enemy",
+      "artist": "Imagine Dragons & JID",
+      "src": "Enemy by Imagine Dragons & JID.mp3"
+    },
+    {
+      "title": "Misery",
+      "artist": "Pupsies",
+      "src": "shit1.mp3"
+    },
+    {
+      "title": "Christmas Kids",
+      "artist": "Roar",
+      "src": "Christmas Kids by Roar.mp3"
+    },
+    {
+      "title": "Christmas Kids (Clean)",
+      "artist": "Roar",
+      "src": "Christmas Kids by Roar (Clean).mp3"
+    },
+    {
+      "title": "Washing Machine Hearts",
+      "artist": "Mitski",
+      "src": "Mitski - Washing Machine Hearts.mp3"
+    },
+    {
+      "title": "The Star-Spangled Banner",
+      "artist": "Traditional",
+      "src": "The Star-Spangled Banner.mp3"
+    },
+    {
+      "title": "Never Ending Story",
+      "artist": "Gaten Matarazzo & Gabriella Pizzolo",
+      "src": "Never Ending Story by Gaten Matarazzo & Gabriella Pizzolo.mp3"
+    },
+    {
+      "title": "Dream On",
+      "artist": "Aerosmith",
+      "src": "Aerosmith - Dream On (Lyric Video).mp3"
+    },
+    {
+      "title": "Fairytale",
+      "artist": "Alexander Rybak",
+      "src": "Alexander Rybak - Fairytale (Lyrics) Norway 🇳🇴 Eurovision Winner 2009.mp3"
+    },
+    {
+      "title": "Babydoll",
+      "artist": "Dominic Fike",
+      "src": "Dominic Fike - Babydoll (Lyrics).mp3"
+    },
+    {
+      "title": "Europa",
+      "artist": "Joost",
+      "src": "Joost - Europa (Lyrics).mp3"
+    },
+    {
+      "title": "Bang Bang",
+      "artist": "K'naan ft. Adam Levine",
+      "src": "K'naan, Ft. Adam Levine-Bang Bang (Lyrics Video).mp3"
+    },
+    {
+      "title": "Bohemian Rhapsody",
+      "artist": "Queen",
+      "src": "Queen - Bohemian Rhapsody (Lyrics).mp3"
+    },
+    {
+      "title": "End Of Beginning",
+      "artist": "Djo",
+      "src": "EOB.mp3"
+    }
+  ]
+}
