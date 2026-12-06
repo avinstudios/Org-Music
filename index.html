@@ -1482,6 +1482,7 @@ async function loadMusiX(){
 
 loadMusiX();
 window.orgMusicFindTrack=(title,artist)=>getAllTracks().find(t=>t.title===title&&t.artist===artist)||getAllTracks().find(t=>t.title===title)||null;
+window.orgMusicPlayTrack=id=>playById(id);
 })();
 </script>
 <script>
