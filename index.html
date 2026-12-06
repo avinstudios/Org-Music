@@ -90,10 +90,16 @@ body[data-theme=light]{
  border-radius:20px;padding:3px 7px;
 }
 .sidebar-note{
- margin:24px 7px 0;padding:14px;border-radius:10px;
+ position:relative;margin:24px 7px 0;padding:14px 38px 14px 14px;border-radius:10px;
  background:var(--surface2);font-size:11px;color:var(--muted);
 }
 .sidebar-note strong{display:block;color:var(--ink);margin-bottom:5px}
+.sidebar-note-close{
+ position:absolute;top:7px;right:7px;width:26px;height:26px;border-radius:50%;
+ display:grid;place-items:center;color:var(--muted);font-size:18px;line-height:1;
+ background:var(--surface3);border:1px solid var(--line);
+}
+.sidebar-note-close:hover{background:var(--surface);color:var(--ink)}
 .content-card{
  padding:clamp(18px,3vw,34px);
  background:linear-gradient(180deg,#30233b 0,#1d1726 260px,var(--surface) 520px);
@@ -546,7 +552,8 @@ body[data-theme=light] .content-card{
   <span class="count" id="local-count">0</span>
  </button>
  <button class="nav-button" id="wrapped-nav" type="button" hidden><span class="nav-icon">✦</span><span class="nav-copy"><strong>2026 Wrapped</strong><small>Your year in music</small></span><span class="count">NEW</span></button>
- <div class="sidebar-note">
+ <div class="sidebar-note" id="library-note">
+  <button class="sidebar-note-close" id="library-note-close" type="button" aria-label="Dismiss message" title="Dismiss">×</button>
   <strong>♪ Made for your library</strong>
   Explore music, save your favorites, and organize everything into playlists.
  </div>
@@ -1474,6 +1481,18 @@ async function loadMusiX(){
 }
 
 loadMusiX();
+})();
+</script>
+<script>
+(()=>{
+ const note=document.getElementById('library-note');
+ const close=document.getElementById('library-note-close');
+ if(!note||!close)return;
+ try{if(localStorage.getItem('orgmusic.libraryNoteDismissed')==='1')note.hidden=true;}catch(e){}
+ close.addEventListener('click',()=>{
+  note.hidden=true;
+  try{localStorage.setItem('orgmusic.libraryNoteDismissed','1');}catch(e){}
+ });
 })();
 </script>
 <script src="features.js"></script>
