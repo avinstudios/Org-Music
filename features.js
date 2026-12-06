@@ -41,6 +41,52 @@ function initStyle(){
  '.wrap-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}.wrap-stat{padding:15px;border:1px solid #ffffff16;border-radius:13px;background:#ffffff0b}.wrap-stat small{display:block;color:#bdb4c4;font-size:10px;text-transform:uppercase;letter-spacing:.1em}.wrap-stat strong{display:block;margin-top:5px;font-size:clamp(22px,5vw,34px);letter-spacing:-.05em}',
  '.wrap-row{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:10px;background:#ffffff0c}.wrap-rank{display:grid;place-items:center;width:30px;height:30px;border-radius:8px;background:#a855f733;color:#e6c8ff;font-weight:900}.wrap-row span:nth-child(2){flex:1;min-width:0}.wrap-row strong,.wrap-row small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.wrap-row small{color:#bdb4c4;font-size:10px}.wrap-empty{padding:18px;border:1px dashed #ffffff2a;border-radius:12px;color:#bdb4c4;font-size:12px}',
  '#wrapped-nav{display:none}@media(max-width:800px){.account-button span{max-width:88px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.feature-panel{padding:22px}}'
+ ".wrapped-story{width:min(680px,100%);margin:auto}",
+ ".wrapped-story .story-progress{display:flex;gap:5px;margin:0 0 16px}",
+ ".story-progress span{height:4px;flex:1;border-radius:8px;background:#ffffff24;overflow:hidden}",
+ ".story-progress span.done{background:#ffffffa8}.story-progress span.current{background:#ffffff}",
+ ".story-progress i{display:block;height:100%;width:0;background:#fff;transition:width .35s}.story-progress span.done i{width:100%}",
+ ".story-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}",
+ ".story-share{width:38px;height:38px;border-radius:50%;background:#ffffff18;font-size:19px}",
+ ".story-stage{cursor:pointer;touch-action:pan-y}",
+ ".story-slide{position:relative;isolation:isolate;display:flex;flex-direction:column;justify-content:space-between;min-height:min(65vh,590px);overflow:hidden;padding:clamp(24px,5vw,48px);border-radius:22px;background:radial-gradient(circle at 80% 20%,#e7b8ff66,transparent 36%),linear-gradient(145deg,#7b35a2,#321c50 58%,#171221);animation:storyIn .5s cubic-bezier(.2,.8,.2,1) both}",
+ ".story-slide:before,.story-slide:after{content:'';position:absolute;z-index:-1;border:1px solid #ffffff24;border-radius:50%;width:340px;height:340px;right:-120px;bottom:-160px;animation:storyFloat 9s ease-in-out infinite}",
+ ".story-slide:after{width:230px;height:230px;right:-60px;bottom:-100px;animation-delay:-3s}",
+ ".story-minutes{background:radial-gradient(circle at 80% 25%,#ffce8d88,transparent 36%),linear-gradient(145deg,#a94d79,#49244f 60%,#171221)}",
+ ".story-track{background:radial-gradient(circle at 75% 25%,#ffcf8a77,transparent 36%),linear-gradient(145deg,#c05b43,#55244c 65%,#171221)}",
+ ".story-artist{background:radial-gradient(circle at 75% 25%,#91e8ff66,transparent 36%),linear-gradient(145deg,#315f9b,#34205c 65%,#171221)}",
+ ".story-days{background:radial-gradient(circle at 75% 25%,#a4ffbd66,transparent 36%),linear-gradient(145deg,#287b69,#1f3c56 65%,#171221)}",
+ ".story-final{background:radial-gradient(circle at 75% 25%,#f3b5ff88,transparent 36%),linear-gradient(145deg,#7d38a8,#39205e 65%,#171221)}",
+ ".story-copy{position:relative;z-index:2;max-width:530px;animation:storyText .55s .08s both}",
+ ".story-eyebrow{display:block;font-size:11px;font-weight:900;letter-spacing:.17em;text-transform:uppercase;color:#ffffffb8}",
+ ".story-copy h2{margin:16px 0 8px;font-size:clamp(42px,9vw,86px);line-height:.94;letter-spacing:-.075em;overflow-wrap:anywhere}",
+ ".story-unit{display:block;font-size:clamp(17px,3vw,25px);letter-spacing:-.03em}",
+ ".story-copy p{max-width:390px;margin:15px 0 0;color:#ffffffc9;font-size:14px;line-height:1.6}",
+ ".story-visual{position:relative;display:grid;place-items:center;min-height:180px;margin-top:20px;animation:storyFloat 5s ease-in-out infinite}",
+ ".story-record{display:grid;place-items:center;width:clamp(150px,34vw,230px);aspect-ratio:1;border-radius:50%;background:repeating-radial-gradient(circle,#17131d 0 3px,#302638 4px 6px);box-shadow:0 20px 55px #0008;animation:recordSpin 13s linear infinite}",
+ ".story-record-inner{display:grid;place-items:center;width:35%;aspect-ratio:1;border-radius:50%;background:linear-gradient(135deg,#f2c4ff,#a855f7 60%,#54216e);color:#fff;font-size:clamp(28px,6vw,48px);box-shadow:inset 0 0 0 5px #ffffff30}",
+ ".story-orbit{position:relative;display:grid;place-items:center;width:190px;height:150px;border:2px solid #ffffff66;border-radius:50%;transform:rotate(-18deg);animation:orbitTurn 8s linear infinite}",
+ ".story-orbit span{display:grid;place-items:center;width:100px;height:100px;border-radius:50%;background:#ffffff24;font-size:48px;transform:rotate(18deg);backdrop-filter:blur(8px)}",
+ ".story-orbit i,.story-orbit b{position:absolute;width:18px;height:18px;border-radius:50%;background:#ffd58d;top:8px;left:25px}.story-orbit b{background:#b9f5ff;top:auto;left:auto;right:22px;bottom:8px}",
+ ".story-calendar{display:flex;flex-direction:column;align-items:center;justify-content:center;width:150px;height:160px;border:1px solid #ffffff80;border-radius:22px;background:#ffffff20;box-shadow:0 20px 55px #0004;backdrop-filter:blur(10px);font-size:22px}",
+ ".story-calendar strong{font-size:64px;line-height:1;letter-spacing:-.08em}.story-calendar small{font-size:10px;letter-spacing:.2em}",
+ ".story-clock{position:relative;display:grid;place-items:center;width:160px;height:160px;border:2px solid #ffffff88;border-radius:50%;font-size:76px;box-shadow:0 0 0 18px #ffffff12,0 0 0 38px #ffffff09;animation:clockPulse 2.8s ease-in-out infinite}",
+ ".story-clock span{position:absolute;right:-15px;bottom:0;font-size:42px;transform:rotate(18deg)}",
+ ".story-wave{display:flex;align-items:center;justify-content:center;gap:8px;height:130px}.story-wave i{display:block;width:9px;height:45%;border-radius:9px;background:#ffffffc9;animation:waveDance .8s ease-in-out infinite alternate}.story-wave i:nth-child(2n){height:85%;animation-delay:-.3s}.story-wave i:nth-child(3n){height:60%;animation-delay:-.55s}",
+ ".story-sparkles{font-size:clamp(28px,6vw,54px);line-height:1.8;text-align:center;letter-spacing:.12em;text-shadow:0 0 30px #ffffff88;animation:sparkle 2s ease-in-out infinite}",
+ ".story-watermark{position:absolute;right:20px;bottom:16px;color:#ffffff70;font-size:9px;font-weight:900;letter-spacing:.2em}",
+ ".story-controls{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px}",
+ ".story-controls button{padding:11px 18px;border-radius:24px;background:#ffffff18;font-weight:850}.story-controls .story-next{background:#a855f7;color:#fff}.story-controls button:disabled{opacity:.35;cursor:not-allowed}",
+ "#story-count{color:#c9bfd0;font-size:11px;font-variant-numeric:tabular-nums}",
+ ".story-hint{margin:8px 0 0;text-align:center;color:#a99eaf;font-size:10px}",
+ "@keyframes storyIn{from{opacity:0;transform:translateY(12px) scale(.985)}to{opacity:1;transform:none}}",
+ "@keyframes storyText{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}",
+ "@keyframes storyFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}",
+ "@keyframes recordSpin{to{transform:rotate(360deg)}}@keyframes orbitTurn{to{transform:rotate(342deg)}}",
+ "@keyframes clockPulse{50%{transform:scale(1.05);box-shadow:0 0 0 25px #ffffff12,0 0 0 48px #ffffff08}}",
+ "@keyframes waveDance{to{transform:scaleY(.35)}}@keyframes sparkle{50%{transform:scale(1.07);opacity:.75}}",
+ "@media(max-width:520px){.wrapped-story .story-slide{min-height:64vh;padding:24px}.story-visual{min-height:140px}.story-copy h2{font-size:clamp(38px,11vw,64px)}.story-controls button{padding:10px 14px}}",
+ "@media(prefers-reduced-motion:reduce){.story-slide,.story-copy,.story-visual,.story-record,.story-orbit,.story-clock,.story-wave i,.story-sparkles{animation:none!important;transition:none!important}}",
  ].join('');
  document.head.appendChild(s);
 }
@@ -77,18 +123,37 @@ function showWrapped(){
  const a=active();if(!a){showAccounts();return}
  const year=new Date().getFullYear(),d=getStats(a.id,year),tracks=Object.values(d.tracks||{}).sort((x,y)=>y.plays-x.plays||y.seconds-x.seconds),artists={};
  tracks.forEach(t=>{artists[t.artist||'Unknown artist']=(artists[t.artist||'Unknown artist']||0)+t.seconds});
- const topArtists=Object.entries(artists).sort((x,y)=>y[1]-x[1]).slice(0,5),topTracks=tracks.slice(0,5),minutes=Math.floor(d.minutes||0),days=Object.keys(d.days||{}).length;
+ const topArtists=Object.entries(artists).sort((x,y)=>y[1]-x[1]),topTracks=tracks.slice(0,5),minutes=Math.floor(d.minutes||0),days=Object.keys(d.days||{}).length,plays=d.plays||0;
  const persona=minutes>10000?'The Soundtrack Devotee':minutes>3000?'The Daily Listener':minutes>500?'The Music Explorer':'The Fresh Start';
+ const bestTrack=topTracks[0],bestArtist=topArtists[0];
  const el=getOverlay('wrapped-overlay'),box=el.querySelector('.feature-content');
- const trackRows=topTracks.length?topTracks.map((t,i)=>'<div class="wrap-row"><span class="wrap-rank">'+(i+1)+'</span><span><strong>'+esc(t.title)+'</strong><small>'+esc(t.artist)+' · '+t.plays+' plays</small></span></div>').join(''):'<div class="wrap-empty">Your top tracks will appear here as you listen.</div>';
- const artistRows=topArtists.length?topArtists.map((t,i)=>'<div class="wrap-row"><span class="wrap-rank">'+(i+1)+'</span><span><strong>'+esc(t[0])+'</strong><small>'+Math.floor(t[1]/60).toLocaleString()+' minutes listened</small></span></div>').join(''):'<div class="wrap-empty">Your top artists will appear here as you listen.</div>';
- box.innerHTML='<span class="feature-kicker">ORG MUSIC · YOUR YEAR IN SOUND</span><h2>'+year+' Wrapped</h2><p class="feature-muted">A look back at listening recorded in this browser, '+esc(a.display)+'.</p>'+
- '<div class="wrap-hero"><span class="feature-kicker">YOUR LISTENING PERSONA</span><strong>'+persona+'</strong><span class="feature-muted">Every play adds to your story.</span></div>'+
- '<div class="wrap-grid"><div class="wrap-stat"><small>Minutes listened</small><strong>'+minutes.toLocaleString()+'</strong></div><div class="wrap-stat"><small>Tracks played</small><strong>'+(d.plays||0).toLocaleString()+'</strong></div><div class="wrap-stat"><small>Artists explored</small><strong>'+Object.keys(artists).length+'</strong></div><div class="wrap-stat"><small>Active listening days</small><strong>'+days+'</strong></div></div>'+
- '<h3>Top tracks</h3><div class="wrap-list">'+trackRows+'</div><h3>Your top artists</h3><div class="wrap-list">'+artistRows+'</div>'+
- '<div class="profile-warning">Wrapped starts collecting stats after this feature is installed. It only counts playback recorded in this browser for this profile; older listening history cannot be reconstructed.</div><button class="feature-primary" id="wrapped-share">Copy Wrapped summary</button>';
- el.classList.add('open');
- $('wrapped-share').onclick=()=>{const summary='ORG Music '+year+' Wrapped\n'+a.display+' (@'+a.username+')\n'+minutes+' minutes listened · '+(d.plays||0)+' tracks played\nTop artists: '+(topArtists.map(x=>x[0]).join(', ')||'Not yet available')+'\nTop tracks: '+(topTracks.map(x=>x.title).join(', ')||'Not yet available');if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(summary).then(()=>$('wrapped-share').textContent='Copied!').catch(()=>alert(summary));else alert(summary)};
+ const stories=[
+  {kicker:'ORG MUSIC PRESENTS',eyebrow:year+' · YOUR YEAR IN SOUND',title:'Your year had a soundtrack.',copy:'Every play, every repeat, every discovery. This was your year in music.',visual:'intro'},
+  {kicker:'THE BIG PICTURE',eyebrow:'TIME WELL SPENT',title:minutes.toLocaleString(),unit:'minutes listened',copy:'That is '+(minutes?Math.floor(minutes/60).toLocaleString()+' hours of music':'the beginning of your listening story')+'.',visual:'minutes'},
+  {kicker:'ON REPEAT',eyebrow:'YOUR MOST-PLAYED TRACK',title:bestTrack?bestTrack.title:'Your next favorite is waiting',unit:bestTrack?bestTrack.artist:'Keep listening to unlock your top track',copy:bestTrack?bestTrack.plays+' plays recorded this year.': 'Once you start listening, your top track will show up here.',visual:'track'},
+  {kicker:'YOUR SOUND',eyebrow:'TOP ARTIST',title:bestArtist?bestArtist[0]:'Artists are waiting',unit:bestArtist?Math.floor(bestArtist[1]/60).toLocaleString()+' minutes together':'Your artist story is just getting started',copy:bestArtist?'Some artists just become part of the year.':'Play a few songs and come back to see who made your year.',visual:'artist'},
+  {kicker:'THE DAILY SOUNDTRACK',eyebrow:'YOU SHOWED UP',title:days.toLocaleString(),unit:'active listening days',copy:plays.toLocaleString()+' total plays across your year.',visual:'days'},
+  {kicker:'THAT’S YOUR SOUND',eyebrow:'YOUR LISTENING PERSONA',title:persona,unit:'ORG MUSIC '+year+' WRAPPED',copy:'Thanks for making ORG Music part of your year, '+a.display+'.',visual:'final'}
+ ];
+ let index=0;
+ const artFor=(kind)=>kind==='track'&&bestTrack?'<div class="story-record"><div class="story-record-inner">♫</div></div>':kind==='artist'?'<div class="story-orbit"><span>♫</span><i></i><b></b></div>':kind==='days'?'<div class="story-calendar">✦<strong>'+days+'</strong><small>DAYS</small></div>':kind==='minutes'?'<div class="story-clock">♪<span>♫</span></div>':kind==='final'?'<div class="story-sparkles">✦　♫　✧<br>✧　✦　♪</div>':'<div class="story-wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>';
+ box.innerHTML='<div class="wrapped-story" aria-live="polite"><div class="story-progress">'+stories.map((s,i)=>'<span class="'+(i===0?'done':'')+'"><i></i></span>').join('')+'</div><div class="story-top"><span class="feature-kicker">ORG MUSIC · '+year+' WRAPPED</span><button class="story-share" id="wrapped-share" aria-label="Share Wrapped">↗</button></div><div class="story-stage" id="story-stage"></div><div class="story-controls"><button class="story-back" id="story-back" aria-label="Previous story">←</button><span id="story-count">1 / '+stories.length+'</span><button class="story-next" id="story-next">Next →</button></div><p class="story-hint">Tap next to move through your year</p></div>';
+ const stage=$('story-stage');
+ function renderStory(){
+  const s=stories[index],progress=box.querySelectorAll('.story-progress span');
+  progress.forEach((p,i)=>{p.classList.toggle('done',i<=index);p.classList.toggle('current',i===index)});
+  stage.innerHTML='<div class="story-slide story-'+s.visual+'"><div class="story-copy"><span class="story-eyebrow">'+s.eyebrow+'</span><h2>'+esc(s.title)+'</h2>'+(s.unit?'<strong class="story-unit">'+esc(s.unit)+'</strong>':'')+'<p>'+esc(s.copy)+'</p></div><div class="story-visual">'+artFor(s.visual)+'</div><span class="story-watermark">ORG MUSIC</span></div>';
+  $('story-count').textContent=(index+1)+' / '+stories.length;
+  $('story-back').disabled=index===0;
+  $('story-next').textContent=index===stories.length-1?'Replay ↻':'Next →';
+  $('story-next').setAttribute('aria-label',index===stories.length-1?'Replay Wrapped':'Next story');
+ }
+ function next(){index=index===stories.length-1?0:index+1;renderStory()}
+ function previous(){if(index>0){index--;renderStory()}}
+ $('story-next').onclick=next;$('story-back').onclick=previous;
+ stage.onclick=next;
+ $('wrapped-share').onclick=()=>{const summary='ORG Music '+year+' Wrapped\n'+a.display+' (@'+a.username+')\n'+minutes+' minutes listened · '+plays+' tracks played\nTop artist: '+(bestArtist?bestArtist[0]:'Not yet available')+'\nTop track: '+(bestTrack?bestTrack.title:'Not yet available')+'\n'+days+' active listening days';if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(summary).then(()=>$('wrapped-share').textContent='✓').catch(()=>alert(summary));else alert(summary)};
+ renderStory();el.classList.add('open');
 }
 let lastTime=0,lastKey='',lastCountedAt=0;
 function info(){return{title:$('dock-title').textContent||'Unknown track',artist:$('dock-subtitle').textContent||'Unknown artist'}}
