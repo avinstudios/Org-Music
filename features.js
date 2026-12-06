@@ -40,7 +40,7 @@ function initStyle(){
  '.wrap-hero{padding:22px;border-radius:17px;background:radial-gradient(circle at 85% 15%,#c084fc88,transparent 40%),linear-gradient(125deg,#53236e,#21162d 70%);margin:20px 0}.wrap-hero strong{display:block;font-size:clamp(38px,9vw,70px);letter-spacing:-.08em;line-height:1}',
  '.wrap-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}.wrap-stat{padding:15px;border:1px solid #ffffff16;border-radius:13px;background:#ffffff0b}.wrap-stat small{display:block;color:#bdb4c4;font-size:10px;text-transform:uppercase;letter-spacing:.1em}.wrap-stat strong{display:block;margin-top:5px;font-size:clamp(22px,5vw,34px);letter-spacing:-.05em}',
  '.wrap-row{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:10px;background:#ffffff0c}.wrap-rank{display:grid;place-items:center;width:30px;height:30px;border-radius:8px;background:#a855f733;color:#e6c8ff;font-weight:900}.wrap-row span:nth-child(2){flex:1;min-width:0}.wrap-row strong,.wrap-row small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.wrap-row small{color:#bdb4c4;font-size:10px}.wrap-empty{padding:18px;border:1px dashed #ffffff2a;border-radius:12px;color:#bdb4c4;font-size:12px}',
- '#wrapped-nav{display:none}@media(max-width:800px){.account-button span{max-width:88px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.feature-panel{padding:22px}}'
+ '@media(max-width:800px){.account-button span{max-width:88px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.feature-panel{padding:22px}}'
  ".wrapped-story{width:min(680px,100%);margin:auto}",
  ".wrapped-story .story-progress{display:flex;gap:5px;margin:0 0 16px}",
  ".story-progress span{height:4px;flex:1;border-radius:8px;background:#ffffff24;overflow:hidden}",
@@ -100,9 +100,11 @@ function getOverlay(id){
  return el;
 }
 function refreshUI(){
- const a=active(),nav=$('wrapped-nav'),december=new Date().getMonth()===11;
+ const a=active(),nav=$('wrapped-nav');
  $('account-label').textContent=a?'@'+a.username:'Set up profile';
- nav.style.display=december?'flex':'none';nav.hidden=!december;
+ // Keep Wrapped reachable even if the device date or cached styles are out of sync.
+ nav.hidden=false;
+ nav.style.setProperty('display','flex','important');
 }
 function showAccounts(){
  const el=getOverlay('account-overlay'),box=el.querySelector('.feature-content'),a=active();
