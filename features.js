@@ -7,6 +7,21 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){ale
 const uid=()=> 'local-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8);
 const active=()=>state.accounts.find(a=>a.id===state.activeId)||null;
 const statsKey=id=>'orgmusic.wrapped.v1.'+id;
+const profileDataKey=id=>'orgmusic.profiledata.v1.'+id;
+const musicKeys=()=>Object.keys(localStorage).filter(k=>k.startsWith('orgos.'));
+function snapshotMusic(id){
+ const data={};musicKeys().forEach(k=>{data[k]=localStorage.getItem(k)});
+ try{localStorage.setItem(profileDataKey(id),JSON.stringify(data))}catch(e){}
+}
+function restoreMusic(id){
+ musicKeys().forEach(k=>localStorage.removeItem(k));
+ try{const data=JSON.parse(localStorage.getItem(profileDataKey(id))||'{}');Object.keys(data).forEach(k=>localStorage.setItem(k,data[k]))}catch(e){}
+}
+function switchAccount(id){
+ if(id===state.activeId)return;
+ if(state.activeId)snapshotMusic(state.activeId);
+ state.activeId=id;save();restoreMusic(id);location.reload();
+}
 const getStats=(id,year)=>{try{return JSON.parse(localStorage.getItem(statsKey(id))||'{}')[String(year)]||{tracks:{},minutes:0,plays:0,days:{}}}catch(e){return{tracks:{},minutes:0,plays:0,days:{}}}};
 const putStats=(id,year,data)=>{try{const all=JSON.parse(localStorage.getItem(statsKey(id))||'{}');all[String(year)]=data;localStorage.setItem(statsKey(id),JSON.stringify(all))}catch(e){}};
 const esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -53,10 +68,10 @@ function showAccounts(){
  '<div class="profile-warning">These are browser-only profiles, not online accounts. There is no password or cloud sync. Anyone with access to this browser profile may be able to switch profiles or inspect saved data. Clearing site data can erase profiles and Wrapped history.</div>';
  el.classList.add('open');
  const f=$('profile-create');
- if(f)f.onsubmit=e=>{e.preventDefault();const d=new FormData(f),display=String(d.get('display')).trim(),username=String(d.get('username')).trim();if(state.accounts.some(x=>x.username.toLowerCase()===username.toLowerCase())){alert('That username is already used in this browser.');return}const x={id:uid(),display,username,createdAt:new Date().toISOString()};state.accounts.push(x);state.activeId=x.id;save();el.classList.remove('open');refreshUI()};
+ if(f)f.onsubmit=e=>{e.preventDefault();const d=new FormData(f),display=String(d.get('display')).trim(),username=String(d.get('username')).trim();if(state.accounts.some(x=>x.username.toLowerCase()===username.toLowerCase())){alert('That username is already used in this browser.');return}const x={id:uid(),display,username,createdAt:new Date().toISOString()};state.accounts.push(x);state.activeId=x.id;save();snapshotMusic(x.id);el.classList.remove('open');location.reload()};
  const sw=$('switch-profile');
- if(sw)sw.onclick=()=>{const display=prompt('Display name for the new profile:');if(!display||!display.trim())return;const username=prompt('Username (letters, numbers, underscores):');if(!username||!/^[A-Za-z0-9_]{1,20}$/.test(username.trim())){alert('Use 1–20 letters, numbers, or underscores.');return}if(state.accounts.some(x=>x.username.toLowerCase()===username.trim().toLowerCase())){alert('That username is already used in this browser.');return}const x={id:uid(),display:display.trim().slice(0,32),username:username.trim(),createdAt:new Date().toISOString()};state.accounts.push(x);state.activeId=x.id;save();el.classList.remove('open');refreshUI()};
- el.querySelectorAll('[data-profile]').forEach(b=>b.onclick=()=>{state.activeId=b.dataset.profile;save();el.classList.remove('open');refreshUI()});
+ if(sw)sw.onclick=()=>{const display=prompt('Display name for the new profile:');if(!display||!display.trim())return;const username=prompt('Username (letters, numbers, underscores):');if(!username||!/^[A-Za-z0-9_]{1,20}$/.test(username.trim())){alert('Use 1–20 letters, numbers, or underscores.');return}if(state.accounts.some(x=>x.username.toLowerCase()===username.trim().toLowerCase())){alert('That username is already used in this browser.');return}const x={id:uid(),display:display.trim().slice(0,32),username:username.trim(),createdAt:new Date().toISOString()};state.accounts.push(x);state.activeId=x.id;save();snapshotMusic(x.id);el.classList.remove('open');location.reload()};
+ el.querySelectorAll('[data-profile]').forEach(b=>b.onclick=()=>{el.classList.remove('open');switchAccount(b.dataset.profile)});
 }
 function showWrapped(){
  const a=active();if(!a){showAccounts();return}
@@ -94,6 +109,7 @@ initStyle();
 $('account-button').onclick=showAccounts;$('wrapped-nav').onclick=showWrapped;
 audio.addEventListener('play',recordPlay);audio.addEventListener('timeupdate',recordTime);
 audio.addEventListener('pause',()=>{lastTime=audio.currentTime});audio.addEventListener('seeking',()=>{lastTime=audio.currentTime});
-if(!active()){if(state.accounts.length)state.activeId=state.accounts[0].id;else{const a={id:uid(),display:'Local Listener',username:'listener',createdAt:new Date().toISOString()};state.accounts.push(a);state.activeId=a.id}save()}
+if(!active()){if(state.accounts.length)state.activeId=state.accounts[0].id;else{const a={id:uid(),display:'Local Listener',username:'listener',createdAt:new Date().toISOString()};state.accounts.push(a);state.activeId=a.id;snapshotMusic(a.id)}save()}
+if(!localStorage.getItem(profileDataKey(state.activeId)))snapshotMusic(state.activeId);
 refreshUI();
 })();
