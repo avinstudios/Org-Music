@@ -514,6 +514,7 @@ body[data-theme=light] .content-card{
     <option value="light">Light</option>
    </select>
   </label>
+  <button id="account-button" class="account-button" type="button">👤 <span id="account-label">Local profile</span></button>
   <button id="add-files">＋ Add music</button>
   <input id="files" class="file-input" type="file" accept="audio/*" multiple>
  </div>
@@ -541,6 +542,7 @@ body[data-theme=light] .content-card{
   <span class="nav-copy"><strong>Your files</strong><small>Added this session</small></span>
   <span class="count" id="local-count">0</span>
  </button>
+ <button class="nav-button" id="wrapped-nav" type="button" hidden><span class="nav-icon">✦</span><span class="nav-copy"><strong>2026 Wrapped</strong><small>Your year in music</small></span><span class="count">NEW</span></button>
  <div class="sidebar-note">
   <strong>♪ Made for your library</strong>
   Explore music, save your favorites, and organize everything into playlists.
@@ -1471,5 +1473,6 @@ async function loadMusiX(){
 loadMusiX();
 })();
 </script>
+<script src="features.js"></script>
 </body>
 </html>
