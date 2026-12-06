@@ -101,7 +101,7 @@ function getOverlay(id){
 }
 function refreshUI(){
  const a=active(),nav=$('wrapped-nav');
- $('account-label').textContent=a?'@'+a.username:'Set up profile';
+ $('account-label').textContent='Profile';
  // Keep Wrapped reachable even if the device date or cached styles are out of sync.
  nav.hidden=false;
  nav.style.setProperty('display','flex','important');
@@ -173,7 +173,11 @@ function recordTime(){
  d.tracks[key]=d.tracks[key]||{title:t.title,artist:t.artist,plays:0,seconds:0};d.tracks[key].seconds+=delta;d.minutes=(d.minutes||0)+delta/60;d.days=d.days||{};d.days[new Date().toISOString().slice(0,10)]=true;putStats(a.id,year,d);
 }
 initStyle();
-$('account-button').onclick=showAccounts;$('wrapped-nav').onclick=showWrapped;
+// Bind both entry points directly and keep the sidebar shortcut as a fallback.
+const accountButton=$('account-button'),wrappedButton=$('wrapped-button'),wrappedNav=$('wrapped-nav');
+if(accountButton)accountButton.addEventListener('click',showAccounts);
+if(wrappedButton)wrappedButton.addEventListener('click',showWrapped);
+if(wrappedNav){wrappedNav.hidden=false;wrappedNav.style.setProperty('display','flex','important');wrappedNav.addEventListener('click',showWrapped);}
 audio.addEventListener('play',recordPlay);audio.addEventListener('timeupdate',recordTime);
 audio.addEventListener('pause',()=>{lastTime=audio.currentTime});audio.addEventListener('seeking',()=>{lastTime=audio.currentTime});
 if(!active()){if(state.accounts.length)state.activeId=state.accounts[0].id;else{const a={id:uid(),display:'Local Listener',username:'listener',createdAt:new Date().toISOString()};state.accounts.push(a);state.activeId=a.id;snapshotMusic(a.id)}save()}
