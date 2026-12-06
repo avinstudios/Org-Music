@@ -111,7 +111,7 @@ function getOverlay(id){
  const close=el.querySelector('.feature-close');
  if(close){
   close.type='button';
-  close.onclick=e=>{e.preventDefault();e.stopPropagation();el.classList.remove('open')};
+  close.onclick=e=>{e.preventDefault();e.stopPropagation();if(el.id==='wrapped-overlay'&&audio.dataset.wrappedTrack){audio.pause();audio.dataset.wrappedTrack='';}el.classList.remove('open')};
  }
  el.onclick=e=>{if(e.target===el)el.classList.remove('open')};
  return el;
@@ -149,8 +149,7 @@ function showWrapped(){
  const stories=[
   {kicker:'ORG MUSIC PRESENTS',eyebrow:year+' · YOUR YEAR IN SOUND',title:'Your year had a soundtrack.',copy:'Every play, every repeat, every discovery. This was your year in music.',visual:'intro'},
   {kicker:'THE BIG PICTURE',eyebrow:'TIME WELL SPENT',title:minutes.toLocaleString(),unit:'minutes listened',copy:'That is '+(minutes?Math.floor(minutes/60).toLocaleString()+' hours of music':'the beginning of your listening story')+'.',visual:'minutes'},
-  {kicker:'ON REPEAT',eyebrow:'YOUR MOST-PLAYED TRACK',title:bestTrack?bestTrack.title:'Your next favorite is waiting',unit:bestTrack?bestTrack.artist:'Keep listening to unlock your top track',copy:bestTrack?bestTrack.plays+' plays recorded this year.': 'Once you start listening, your top track will show up here.',visual:'track'},
-  {kicker:'YOUR SOUND',eyebrow:'TOP ARTIST',title:bestArtist?bestArtist[0]:'Artists are waiting',unit:bestArtist?Math.floor(bestArtist[1]/60).toLocaleString()+' minutes together':'Your artist story is just getting started',copy:bestArtist?'Some artists just become part of the year.':'Play a few songs and come back to see who made your year.',visual:'artist'},
+  ...Array.from({length:3},(_,i)=>{const song=topTracks[i];return{kicker:'YOUR TOP 3 SONGS',eyebrow:'#'+(i+1)+' MOST-PLAYED SONG',title:song?song.title:'Song '+(i+1)+' is waiting',unit:song?song.artist:'Keep listening to unlock this spot',copy:song?song.plays+' plays recorded this year.':'There is not enough listening data for this spot yet.',visual:'track',song:song||null}}),
   ...Array.from({length:3},(_,i)=>{const artist=topArtists[i];return{kicker:'YOUR TOP 3 ARTISTS',eyebrow:'#'+(i+1)+' MOST-LISTENED ARTIST',title:artist?artist[0]:'Artist '+(i+1)+' is waiting',unit:artist?Math.floor(artist[1]/60).toLocaleString()+' minutes together':'Keep listening to unlock this spot',copy:artist?'Your listening time put them at number '+(i+1)+' this year.':'There is not enough listening data for this spot yet.',visual:'artist'}}),
   {kicker:'THE DAILY SOUNDTRACK',eyebrow:'YOU SHOWED UP',title:days.toLocaleString(),unit:'active listening days',copy:plays.toLocaleString()+' total plays across your year.',visual:'days'},
   {kicker:'THAT’S YOUR SOUND',eyebrow:'YOUR LISTENING PERSONA',title:persona,unit:'ORG MUSIC '+year+' WRAPPED',copy:'Thanks for making ORG Music part of your year, '+a.display+'.',visual:'final'}
@@ -162,6 +161,13 @@ function showWrapped(){
  function renderStory(){
   const s=stories[index],progress=box.querySelectorAll('.story-progress span');
   progress.forEach((p,i)=>{p.classList.toggle('done',i<=index);p.classList.toggle('current',i===index)});
+  if(s.song&&typeof window.orgMusicFindTrack==='function'){
+   const match=window.orgMusicFindTrack(s.song.title,s.song.artist);
+   if(match&&match.url){
+    if(audio.dataset.wrappedTrack!==match.id){audio.dataset.wrappedTrack=match.id;audio.src=match.url;audio.load();}
+    audio.play().catch(()=>{});
+   }else{audio.pause();audio.dataset.wrappedTrack='';}
+  }else if(audio.dataset.wrappedTrack){audio.pause();audio.dataset.wrappedTrack='';}
   stage.innerHTML='<div class="story-slide story-'+s.visual+'"><div class="story-copy"><span class="story-eyebrow">'+s.eyebrow+'</span><h2>'+esc(s.title)+'</h2>'+(s.unit?'<strong class="story-unit">'+esc(s.unit)+'</strong>':'')+'<p>'+esc(s.copy)+'</p></div><div class="story-visual">'+artFor(s.visual)+'</div><span class="story-watermark">ORG MUSIC</span></div>';
   $('story-count').textContent=(index+1)+' / '+stories.length;
   $('story-back').disabled=index===0;
