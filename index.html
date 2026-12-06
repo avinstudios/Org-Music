@@ -1,4 +1,3 @@
-
 <!doctype html>
 <html lang="en">
 <head>
@@ -306,6 +305,22 @@ body[data-theme=light] .content-card{
  background:#fff;color:#101510;font-size:16px;padding:0;
 }
 .transport #repeat{font-size:10px;padding:6px 9px;border-radius:20px;background:#252c27}
+
+/* New player-dock actions */
+.player-action{
+ width:34px;height:34px;flex:0 0 34px;
+ display:grid;place-items:center;border-radius:50%;
+ color:#d5ddd6;font-size:21px;padding:0;
+}
+.player-action:hover{
+ background:#252c27;color:white;transform:scale(1.08);
+}
+.player-action.saved{color:#c084fc}
+.player-action:disabled{
+ opacity:.35;cursor:not-allowed;transform:none;
+}
+.player-action:disabled:hover{background:transparent;color:#d5ddd6}
+
 .progress-row{
  display:grid;grid-template-columns:34px minmax(0,1fr) 34px;gap:8px;
  align-items:center;width:100%;color:#a7b0a9;font-size:10px;
@@ -435,7 +450,8 @@ body[data-theme=light] .content-card{
  .player-center{grid-column:1/-1;grid-row:2}
  .volume{grid-column:2;grid-row:1}
  .mini-art{width:40px;height:40px;flex-basis:40px}
- .transport{gap:12px}
+ .transport{gap:9px}
+ .player-action{width:30px;height:30px;flex-basis:30px;font-size:19px}
  .content-head .search{max-width:none;order:3;flex-basis:100%}
 }
 @media(max-width:600px){
@@ -467,7 +483,10 @@ body[data-theme=light] .content-card{
  .player-center{grid-column:1/-1;grid-row:2}
  .volume input{width:62px}
  .mini-art{display:none}
- .transport{gap:10px}
+ .transport{gap:5px}
+ .transport button{font-size:15px;padding:3px}
+ .transport #repeat{font-size:9px;padding:5px 7px}
+ .player-action{width:28px;height:28px;flex-basis:28px;font-size:18px}
  .track{gap:3px;padding:7px 5px}
  .track-action{width:30px;height:30px}
  .home-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -599,6 +618,10 @@ body[data-theme=light] .content-card{
    <button class="play" id="play" aria-label="Play" title="Play">▶</button>
    <button id="next" aria-label="Next track" title="Next">⏭</button>
    <button id="repeat" title="Repeat off" aria-pressed="false">↻ Repeat off</button>
+   <button class="player-action" id="dock-like"
+    aria-label="Like this song" title="Add to Liked Songs" disabled>♡</button>
+   <button class="player-action" id="dock-add"
+    aria-label="Add to playlist" title="Add to playlist" disabled>＋</button>
   </div>
   <div class="progress-row">
    <span id="elapsed">0:00</span>
@@ -732,6 +755,46 @@ function addTrackToPlaylist(trackId){
  $('playlist-picker').classList.add('open');
 }
 
+/* Updates the heart and plus buttons in the player dock. */
+function updateDockActions(){
+ const likedButton=$('dock-like');
+ const addButton=$('dock-add');
+ const hasTrack=!!activeTrack();
+
+ likedButton.disabled=!hasTrack;
+ addButton.disabled=!hasTrack;
+
+ const isLiked=hasTrack&&savedIds.has(currentTrackId);
+
+ likedButton.textContent=isLiked?'♥':'♡';
+ likedButton.classList.toggle('saved',isLiked);
+ likedButton.title=isLiked
+  ?'Remove from Liked Songs'
+  :'Add to Liked Songs';
+ likedButton.setAttribute('aria-label',likedButton.title);
+}
+
+$('dock-like').onclick=()=>{
+ if(!activeTrack())return;
+
+ if(savedIds.has(currentTrackId)){
+  savedIds.delete(currentTrackId);
+  $('status').textContent='Removed from Liked Songs.';
+ }else{
+  savedIds.add(currentTrackId);
+  $('status').textContent='Added to Liked Songs.';
+ }
+
+ saveMusicData();
+ updateDockActions();
+ refreshTracks();
+};
+
+$('dock-add').onclick=()=>{
+ if(!activeTrack())return;
+ addTrackToPlaylist(currentTrackId);
+};
+
 function closePicker(){
  $('playlist-picker').classList.remove('open');
  pickerTrackId=null;
@@ -789,6 +852,8 @@ $('picker-create').onclick=()=>{
 };
 
 function refreshTracks(){
+ updateDockActions();
+
  const all=getAllTracks();
 
  if(view==='musix')tracks=manifestTracks;
@@ -1185,6 +1250,7 @@ function playById(id){
  if(!selected)return;
 
  currentTrackId=id;
+ updateDockActions();
  recordRecent(id);
  audio.src=selected.url;
  audio.load();
