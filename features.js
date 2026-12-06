@@ -164,8 +164,12 @@ function showWrapped(){
   if(s.song&&typeof window.orgMusicFindTrack==='function'){
    const match=window.orgMusicFindTrack(s.song.title,s.song.artist);
    if(match&&match.url){
-    if(audio.dataset.wrappedTrack!==match.id){audio.dataset.wrappedTrack=match.id;audio.src=match.url;audio.load();}
-    audio.play().catch(()=>{});
+    if(audio.dataset.wrappedTrack!==match.id){
+     audio.dataset.wrappedTrack=match.id;
+     window.orgMusicPlayTrack(match.id);
+    }else if(audio.paused){
+     audio.play().catch(()=>{});
+    }
    }else{audio.pause();audio.dataset.wrappedTrack='';}
   }else if(audio.dataset.wrappedTrack){audio.pause();audio.dataset.wrappedTrack='';}
   stage.innerHTML='<div class="story-slide story-'+s.visual+'"><div class="story-copy"><span class="story-eyebrow">'+s.eyebrow+'</span><h2>'+esc(s.title)+'</h2>'+(s.unit?'<strong class="story-unit">'+esc(s.unit)+'</strong>':'')+'<p>'+esc(s.copy)+'</p></div><div class="story-visual">'+artFor(s.visual)+'</div><span class="story-watermark">ORG MUSIC</span></div>';
