@@ -32,7 +32,7 @@ function initStyle(){
  '.account-button{display:flex;align-items:center;gap:7px;padding:9px 13px!important;border:1px solid var(--line);border-radius:24px;background:var(--surface2)!important;color:var(--ink)!important;font-size:12px;font-weight:750}',
  '.feature-overlay{position:fixed;inset:0;z-index:80;display:none;align-items:center;justify-content:center;padding:16px;background:#050406d9;backdrop-filter:blur(12px)}',
  '.feature-overlay.open{display:flex}.feature-panel{position:relative;width:min(720px,100%);max-height:88vh;overflow:auto;padding:clamp(20px,4vw,36px);border:1px solid #ffffff20;border-radius:22px;background:linear-gradient(145deg,#21162c,#111313 62%);color:#fff;box-shadow:0 25px 90px #000a}',
- '.feature-close{position:absolute;right:16px;top:16px;width:36px;height:36px;border-radius:50%;background:#ffffff18;font-size:22px}',
+ '.feature-close{position:absolute;z-index:10;right:16px;top:16px;display:grid;place-items:center;width:40px;height:40px;border:1px solid #ffffff25;border-radius:50%;background:#30233b;color:#fff;font-size:24px;line-height:1;cursor:pointer;box-shadow:0 4px 18px #0006}',
  '.feature-kicker{color:#cda5f5;font-size:10px;font-weight:900;letter-spacing:.17em;text-transform:uppercase}.feature-panel h2{margin:9px 42px 8px 0;font-size:clamp(29px,6vw,46px);line-height:1;letter-spacing:-.06em}.feature-muted{color:#bdb4c4;font-size:12px}',
  '.profile-form{display:grid;gap:12px;margin-top:22px}.profile-form label{display:grid;gap:6px;color:#d8d0df;font-size:11px;font-weight:700}.profile-form input{width:100%;padding:12px 14px;border:1px solid #ffffff24;border-radius:10px;background:#ffffff0d;color:#fff}',
  '.feature-primary,.feature-secondary{padding:12px 17px;border-radius:24px;font-weight:850}.feature-primary{background:#a855f7;color:white}.profile-list,.wrap-list{display:grid;gap:8px;margin:16px 0}',
@@ -48,8 +48,7 @@ function initStyle(){
  ".story-progress span.done{background:#ffffffa8}.story-progress span.current{background:#ffffff}",
  ".story-progress i{display:block;height:100%;width:0;background:#fff;transition:width .35s}.story-progress span.done i{width:100%}",
  ".story-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}",
- ".story-share{width:38px;height:38px;border-radius:50%;background:#ffffff18;font-size:19px}",
- ".story-stage{cursor:pointer;touch-action:pan-y}",
+  ".story-stage{cursor:pointer;touch-action:pan-y}",
  ".story-slide{position:relative;isolation:isolate;display:flex;flex-direction:column;justify-content:space-between;min-height:min(65vh,590px);overflow:hidden;padding:clamp(24px,5vw,48px);border-radius:22px;background:radial-gradient(circle at 80% 20%,#e7b8ff66,transparent 36%),linear-gradient(145deg,#7b35a2,#321c50 58%,#171221);animation:storyIn .5s cubic-bezier(.2,.8,.2,1) both}",
  ".story-slide:before,.story-slide:after{content:'';position:absolute;z-index:-1;border:1px solid #ffffff24;border-radius:50%;width:340px;height:340px;right:-120px;bottom:-160px;animation:storyFloat 9s ease-in-out infinite}",
  ".story-slide:after{width:230px;height:230px;right:-60px;bottom:-100px;animation-delay:-3s}",
@@ -103,11 +102,17 @@ function initStyle(){
  document.head.appendChild(s);
 }
 function getOverlay(id){
- let el=$(id);if(el)return el;
- el=document.createElement('div');el.id=id;el.className='feature-overlay';
- el.innerHTML='<section class="feature-panel" role="dialog" aria-modal="true"><button class="feature-close" aria-label="Close">×</button><div class="feature-content"></div></section>';
- document.body.appendChild(el);
- el.querySelector('.feature-close').onclick=()=>el.classList.remove('open');
+ let el=$(id);
+ if(!el){
+  el=document.createElement('div');el.id=id;el.className='feature-overlay';
+  el.innerHTML='<section class="feature-panel" role="dialog" aria-modal="true"><button type="button" class="feature-close" aria-label="Close dialog">×</button><div class="feature-content"></div></section>';
+  document.body.appendChild(el);
+ }
+ const close=el.querySelector('.feature-close');
+ if(close){
+  close.type='button';
+  close.onclick=e=>{e.preventDefault();e.stopPropagation();el.classList.remove('open')};
+ }
  el.onclick=e=>{if(e.target===el)el.classList.remove('open')};
  return el;
 }
@@ -151,7 +156,7 @@ function showWrapped(){
  ];
  let index=0;
  const artFor=(kind)=>kind==='track'&&bestTrack?'<div class="story-record"><div class="story-record-inner">♫</div></div>':kind==='artist'?'<div class="story-orbit"><span>♫</span><i></i><b></b></div>':kind==='days'?'<div class="story-calendar">✦<strong>'+days+'</strong><small>DAYS</small></div>':kind==='minutes'?'<div class="story-clock">♪<span>♫</span></div>':kind==='final'?'<div class="story-sparkles">✦　♫　✧<br>✧　✦　♪</div>':'<div class="story-wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>';
- box.innerHTML='<div class="wrapped-story" aria-live="polite"><div class="story-progress">'+stories.map((s,i)=>'<span class="'+(i===0?'done':'')+'"><i></i></span>').join('')+'</div><div class="story-top"><span class="feature-kicker">ORG MUSIC · '+year+' WRAPPED</span><button class="story-share" id="wrapped-share" aria-label="Share Wrapped">↗</button></div><div class="story-stage" id="story-stage"></div><div class="story-controls"><button class="story-back" id="story-back" aria-label="Previous story">←</button><span id="story-count">1 / '+stories.length+'</span><button class="story-next" id="story-next">Next →</button></div><p class="story-hint">Tap next to move through your year</p></div>';
+ box.innerHTML='<div class="wrapped-story" aria-live="polite"><div class="story-progress">'+stories.map((s,i)=>'<span class="'+(i===0?'done':'')+'"><i></i></span>').join('')+'</div><div class="story-top"><span class="feature-kicker">ORG MUSIC · '+year+' WRAPPED</span></div><div class="story-stage" id="story-stage"></div><div class="story-controls"><button class="story-back" id="story-back" aria-label="Previous story">←</button><span id="story-count">1 / '+stories.length+'</span><button class="story-next" id="story-next">Next →</button></div><p class="story-hint">Tap next to move through your year</p></div>';
  const stage=$('story-stage');
  function renderStory(){
   const s=stories[index],progress=box.querySelectorAll('.story-progress span');
@@ -166,8 +171,7 @@ function showWrapped(){
  function previous(){if(index>0){index--;renderStory()}}
  $('story-next').onclick=next;$('story-back').onclick=previous;
  stage.onclick=next;
- $('wrapped-share').onclick=()=>{const summary='ORG Music '+year+' Wrapped\n'+a.display+' (@'+a.username+')\n'+minutes+' minutes listened · '+plays+' tracks played\nTop artist: '+(bestArtist?bestArtist[0]:'Not yet available')+'\nTop track: '+(bestTrack?bestTrack.title:'Not yet available')+'\n'+days+' active listening days';if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(summary).then(()=>$('wrapped-share').textContent='✓').catch(()=>alert(summary));else alert(summary)};
- renderStory();el.classList.add('open');
+  renderStory();el.classList.add('open');
 }
 let lastTime=0,lastKey='',lastCountedAt=0;
 function info(){return{title:$('dock-title').textContent||'Unknown track',artist:$('dock-subtitle').textContent||'Unknown artist'}}
