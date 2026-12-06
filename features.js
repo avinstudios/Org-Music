@@ -3,6 +3,7 @@ const KEY='orgmusic.localAccounts.v1', $=id=>document.getElementById(id), audio=
 let state={accounts:[],activeId:null};
 try{state=JSON.parse(localStorage.getItem(KEY)||'null')||state}catch(e){}
 if(!Array.isArray(state.accounts))state.accounts=[];
+state.accounts.forEach(a=>{if(a.username==='listener'&&a.display==='Local Listener')a.display='Profile'});
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){alert('This browser could not save your profile.')}};
 const uid=()=> 'local-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8);
 const active=()=>state.accounts.find(a=>a.id===state.activeId)||null;
