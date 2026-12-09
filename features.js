@@ -156,7 +156,7 @@ function showWrapped(){
  ];
  let index=0;
  const artFor=(kind)=>kind==='track'&&bestTrack?'<div class="story-record"><div class="story-record-inner">♫</div></div>':kind==='artist'?'<div class="story-orbit"><span>♫</span><i></i><b></b></div>':kind==='days'?'<div class="story-calendar">✦<strong>'+days+'</strong><small>DAYS</small></div>':kind==='minutes'?'<div class="story-clock">♪<span>♫</span></div>':kind==='final'?'<div class="story-sparkles">✦　♫　✧<br>✧　✦　♪</div>':'<div class="story-wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>';
- box.innerHTML='<div class="wrapped-story" aria-live="polite"><div class="story-progress">'+stories.map((s,i)=>'<span class="'+(i===0?'done':'')+'"><i></i></span>').join('')+'</div><div class="story-top"><span class="feature-kicker">ORG MUSIC · '+year+' WRAPPED</span></div><div class="story-stage" id="story-stage"></div><div class="story-controls"><button class="story-back" id="story-back" aria-label="Previous story">←</button><span id="story-count">1 / '+stories.length+'</span><button class="story-next" id="story-next">Next →</button></div><p class="story-hint">Tap next to move through your year</p></div>';
+ box.innerHTML='<div class="wrapped-story" aria-live="polite"><div class="story-progress">'+stories.map((s,i)=>'<span class="'+(i===0?'done':'')+'"><i></i></span>').join('')+'</div><div class="story-top"><span class="feature-kicker">ORG MUSIC · '+year+' WRAPPED</span></div><div class="story-stage" id="story-stage"></div><div class="story-controls"><button class="story-back" id="story-back" aria-label="Previous story">←</button><span id="story-count">1 / '+stories.length+'</span><button class="story-next" id="story-next">Next →</button></div><div id="wrapped-data-actions" class="story-controls" hidden><button type="button" id="wrapped-import">Import JSON</button><button type="button" class="story-next" id="wrapped-export">Export JSON</button><input id="wrapped-json-file" type="file" accept="application/json,.json" hidden></div><p class="story-hint">Tap next to move through your year</p></div>';
  const stage=$('story-stage');
  function renderStory(){
   const s=stories[index],progress=box.querySelectorAll('.story-progress span');
@@ -177,6 +177,32 @@ function showWrapped(){
   $('story-back').disabled=index===0;
   $('story-next').textContent=index===stories.length-1?'Replay ↻':'Next →';
   $('story-next').setAttribute('aria-label',index===stories.length-1?'Replay Wrapped':'Next story');
+  const dataActions=$('wrapped-data-actions');dataActions.hidden=index!==stories.length-1;
+  if(index===stories.length-1){
+   const exportButton=$('wrapped-export'),importButton=$('wrapped-import'),fileInput=$('wrapped-json-file');
+   exportButton.onclick=()=>{
+    const payload={app:'ORG Music',type:'wrapped-export',version:1,year,exportedAt:new Date().toISOString(),stats:getStats(a.id,year)};
+    const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
+    const url=URL.createObjectURL(blob),link=document.createElement('a');
+    link.href=url;link.download='org-music-wrapped-'+year+'.json';document.body.appendChild(link);link.click();link.remove();URL.revokeObjectURL(url);
+   };
+   importButton.onclick=()=>fileInput.click();
+   fileInput.onchange=async()=>{
+    const file=fileInput.files&&fileInput.files[0];if(!file)return;
+    try{
+     const payload=JSON.parse(await file.text());
+     if(!payload||payload.app!=='ORG Music'||payload.type!=='wrapped-export'||payload.version!==1||Number(payload.year)!==year||!payload.stats||typeof payload.stats!=='object'||!payload.stats.tracks||typeof payload.stats.tracks!=='object'||Array.isArray(payload.stats.tracks))throw new Error('This is not a compatible ORG Music Wrapped JSON for '+year+'.');
+     const imported=payload.stats;
+     if(!Number.isFinite(Number(imported.minutes))||!Number.isFinite(Number(imported.plays))||!imported.days||typeof imported.days!=='object'||Array.isArray(imported.days))throw new Error('The Wrapped data is incomplete or invalid.');
+     for(const [key,track] of Object.entries(imported.tracks)){
+      if(!track||typeof track.title!=='string'||typeof track.artist!=='string'||!Number.isFinite(Number(track.plays))||!Number.isFinite(Number(track.seconds)))throw new Error('A track entry in this JSON is invalid.');
+     }
+     putStats(a.id,year,{tracks:imported.tracks,minutes:Math.max(0,Number(imported.minutes)),plays:Math.max(0,Number(imported.plays)),days:imported.days});
+     alert('Wrapped data imported successfully!');showWrapped();
+    }catch(err){alert(err.message||'Could not import that JSON file.');}
+    finally{fileInput.value='';}
+   };
+  }
  }
  function next(){index=index===stories.length-1?0:index+1;renderStory()}
  function previous(){if(index>0){index--;renderStory()}}
