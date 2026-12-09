@@ -90,6 +90,7 @@ function initStyle(){
   "#wrapped-overlay{align-items:flex-start;overflow-y:auto;overscroll-behavior:contain;padding:max(8px,env(safe-area-inset-top)) 8px max(8px,env(safe-area-inset-bottom))}",
   "#wrapped-overlay .feature-panel{width:min(720px,100%);max-height:calc(100dvh - max(16px,env(safe-area-inset-top) + env(safe-area-inset-bottom)));overflow-y:auto;overscroll-behavior:contain;padding:clamp(12px,3vw,28px)}",
   "#wrapped-overlay .wrapped-story{width:100%;min-width:0}",
+  "#wrapped-data-actions[hidden]{display:none!important}",
   "#wrapped-overlay .story-slide{min-height:clamp(280px,calc(100dvh - 270px),590px);padding:clamp(16px,4vw,42px)}",
   "#wrapped-overlay .story-copy h2{font-size:clamp(30px,7.5vw,76px);overflow-wrap:anywhere;word-break:normal}",
   "#wrapped-overlay .story-copy p{font-size:clamp(12px,2vw,14px)}",
@@ -180,27 +181,36 @@ function showWrapped(){
   const dataActions=$('wrapped-data-actions');dataActions.hidden=index!==stories.length-1;
   if(index===stories.length-1){
    const exportButton=$('wrapped-export'),importButton=$('wrapped-import'),fileInput=$('wrapped-json-file');
-   exportButton.onclick=()=>{
+   exportButton.onclick=async()=>{
     const payload={app:'ORG Music',type:'wrapped-export',version:1,year,exportedAt:new Date().toISOString(),stats:getStats(a.id,year)};
-    const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
-    const url=URL.createObjectURL(blob),link=document.createElement('a');
-    link.href=url;link.download='org-music-wrapped-'+year+'.json';document.body.appendChild(link);link.click();link.remove();URL.revokeObjectURL(url);
-   };
-   importButton.onclick=()=>fileInput.click();
-   fileInput.onchange=async()=>{
-    const file=fileInput.files&&fileInput.files[0];if(!file)return;
+    const file=new File([JSON.stringify(payload,null,2)],'org-music-wrapped-'+year+'.json',{type:'application/json'});
     try{
-     const payload=JSON.parse(await file.text());
-     if(!payload||payload.app!=='ORG Music'||payload.type!=='wrapped-export'||payload.version!==1||Number(payload.year)!==year||!payload.stats||typeof payload.stats!=='object'||!payload.stats.tracks||typeof payload.stats.tracks!=='object'||Array.isArray(payload.stats.tracks))throw new Error('This is not a compatible ORG Music Wrapped JSON for '+year+'.');
-     const imported=payload.stats;
-     if(!Number.isFinite(Number(imported.minutes))||!Number.isFinite(Number(imported.plays))||!imported.days||typeof imported.days!=='object'||Array.isArray(imported.days))throw new Error('The Wrapped data is incomplete or invalid.');
-     for(const [key,track] of Object.entries(imported.tracks)){
-      if(!track||typeof track.title!=='string'||typeof track.artist!=='string'||!Number.isFinite(Number(track.plays))||!Number.isFinite(Number(track.seconds)))throw new Error('A track entry in this JSON is invalid.');
-     }
-     putStats(a.id,year,{tracks:imported.tracks,minutes:Math.max(0,Number(imported.minutes)),plays:Math.max(0,Number(imported.plays)),days:imported.days});
-     alert('Wrapped data imported successfully!');showWrapped();
-    }catch(err){alert(err.message||'Could not import that JSON file.');}
-    finally{fileInput.value='';}
+     if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'ORG Music Wrapped '+year});return;}
+    }catch(err){if(err&&err.name==='AbortError')return;}
+    const url=URL.createObjectURL(file),link=document.createElement('a');
+    link.href=url;link.download=file.name;link.target='_blank';link.rel='noopener';document.body.appendChild(link);link.click();link.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),60000);
+   };
+   importButton.onclick=()=>{fileInput.value='';fileInput.click();};
+   fileInput.onchange=()=>{
+    const file=fileInput.files&&fileInput.files[0];if(!file)return;
+    const reader=new FileReader();
+    reader.onload=()=>{
+     try{
+      const payload=JSON.parse(String(reader.result||''));
+      if(!payload||payload.app!=='ORG Music'||payload.type!=='wrapped-export'||payload.version!==1||Number(payload.year)!==year||!payload.stats||typeof payload.stats!=='object'||!payload.stats.tracks||typeof payload.stats.tracks!=='object'||Array.isArray(payload.stats.tracks))throw new Error('Choose an ORG Music Wrapped JSON export for '+year+'.');
+      const imported=payload.stats;
+      if(!Number.isFinite(Number(imported.minutes))||!Number.isFinite(Number(imported.plays))||!imported.days||typeof imported.days!=='object'||Array.isArray(imported.days))throw new Error('The Wrapped data is incomplete or invalid.');
+      for(const track of Object.values(imported.tracks)){
+       if(!track||typeof track.title!=='string'||typeof track.artist!=='string'||!Number.isFinite(Number(track.plays))||!Number.isFinite(Number(track.seconds)))throw new Error('A track entry in this JSON is invalid.');
+      }
+      putStats(a.id,year,{tracks:imported.tracks,minutes:Math.max(0,Number(imported.minutes)),plays:Math.max(0,Number(imported.plays)),days:imported.days});
+      alert('Wrapped data imported successfully!');showWrapped();
+     }catch(err){alert(err.message||'Could not import that JSON file.');}
+     finally{fileInput.value='';}
+    };
+    reader.onerror=()=>{alert('Could not read that JSON file.');fileInput.value='';};
+    reader.readAsText(file);
    };
   }
  }
