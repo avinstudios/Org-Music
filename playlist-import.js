@@ -2,8 +2,14 @@
    Imports playlist metadata and track references only; audio stays with its provider. */
 (function(){
  'use strict';
- const KEY_SPOTIFY='orgmusic.spotify.clientId';
- const KEY_YOUTUBE='orgmusic.youtube.apiKey';
+ let sharedConfig=null;
+ async function getSharedConfig(){
+  if(sharedConfig)return sharedConfig;
+  const response=await fetch('/api/import-config');
+  const data=await response.json();
+  if(!response.ok||!data.spotifyClientId)throw new Error('Playlist importing is not configured yet. Please try again later.');
+  sharedConfig=data;return data;
+ }
  const REDIRECT=location.origin+location.pathname;
  const $=id=>document.getElementById(id);
  const b64url=bytes=>btoa(String.fromCharCode.apply(null,new Uint8Array(bytes))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
@@ -13,12 +19,6 @@
  };
  const hash=async value=>b64url(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(value)));
  const setStatus=message=>{const status=$('status');if(status)status.textContent=message;};
- const askConfig=(key,label)=>{
-  let value=localStorage.getItem(key)||'';
-  if(!value)value=prompt('Enter your '+label+'. You can add it later in the import setup.');
-  if(value&&value.trim()){localStorage.setItem(key,value.trim());return value.trim();}
-  return '';
- };
  const parseSpotifyId=input=>{
   const url=new URL(input);
   if(url.hostname!=='open.spotify.com')throw new Error('Paste a Spotify playlist URL from open.spotify.com.');
@@ -59,34 +59,11 @@
   }
   return {name:meta?.name||'Spotify playlist',provider:'Spotify',providerUrl:meta?.external_urls?.spotify||('https://open.spotify.com/playlist/'+id),artwork:meta?.images?.[0]?.url||'',tracks};
  }
- async function youtubeImport(id,key){
-  const base='https://www.googleapis.com/youtube/v3/';
-  const query=new URLSearchParams({part:'snippet',id,key});
-  const details=await fetch(base+'playlists?'+query.toString());
-  const detailData=await details.json();
-  if(!details.ok)throw new Error(detailData.error?.message||'YouTube could not read this playlist.');
-  const meta=detailData.items?.[0]?.snippet;
-  if(!meta)throw new Error('YouTube playlist was not found or is not public.');
-  let pageToken='',tracks=[];
-  do{
-   const params=new URLSearchParams({part:'snippet,contentDetails',playlistId:id,maxResults:'50',key});
-   if(pageToken)params.set('pageToken',pageToken);
-   const response=await fetch(base+'playlistItems?'+params.toString());
-   const data=await response.json();
-   if(!response.ok)throw new Error(data.error?.message||'YouTube could not load playlist tracks.');
-   (data.items||[]).forEach(item=>{
-    const s=item.snippet||{},videoId=s.resourceId?.videoId;
-    if(!videoId)return;
-    tracks.push({
-     id:'youtube-'+videoId,title:s.title||'Unavailable video',
-     artist:s.videoOwnerChannelTitle||s.channelTitle||'YouTube',
-     album:'',artwork:s.thumbnails?.medium?.url||s.thumbnails?.default?.url||'',
-     provider:'YouTube',providerUrl:'https://www.youtube.com/watch?v='+encodeURIComponent(videoId)
-    });
-   });
-   pageToken=data.nextPageToken||'';
-  }while(pageToken);
-  return {name:meta.title||'YouTube playlist',provider:'YouTube',providerUrl:'https://www.youtube.com/playlist?list='+encodeURIComponent(id),artwork:meta.thumbnails?.medium?.url||meta.thumbnails?.default?.url||'',tracks};
+ async function youtubeImport(id){
+  const response=await fetch('/api/youtube-playlist',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({playlistId:id})});
+  const data=await response.json();
+  if(!response.ok)throw new Error(data.error||'YouTube could not load this playlist.');
+  return data;
  }
  async function fetchSpotifyToken(code,verifier,clientId){
   const body=new URLSearchParams({client_id:clientId,grant_type:'authorization_code',code,redirect_uri:REDIRECT,code_verifier:verifier});
@@ -96,8 +73,8 @@
   return data.access_token;
  }
  async function beginSpotify(){
-  const clientId=askConfig(KEY_SPOTIFY,'Spotify Client ID');
-  if(!clientId){setStatus('Spotify import needs a Client ID.');return;}
+  const config=await getSharedConfig();
+  const clientId=config.spotifyClientId;
   const playlistUrl=prompt('Paste the Spotify playlist URL to import:');
   if(!playlistUrl)return;
   const playlistId=parseSpotifyId(playlistUrl.trim());
@@ -120,8 +97,8 @@
   try{
    const pending=JSON.parse(pendingText);
    if(params.get('state')!==pending.state)throw new Error('Spotify sign-in state did not match. Please try again.');
-   const clientId=localStorage.getItem(KEY_SPOTIFY);
-   const token=await fetchSpotifyToken(code,pending.verifier,clientId);
+   const config=await getSharedConfig();
+   const token=await fetchSpotifyToken(code,pending.verifier,config.spotifyClientId);
    const imported=await spotifyImport(pending.playlistId,token);
    imported.sourceUrl=pending.playlistUrl;
    window.dispatchEvent(new CustomEvent('orgmusic:playlist-imported',{detail:imported}));
@@ -130,13 +107,11 @@
   history.replaceState({},document.title,REDIRECT);
  }
  async function beginYouTube(){
-  const key=askConfig(KEY_YOUTUBE,'YouTube Data API key');
-  if(!key){setStatus('YouTube import needs an API key.');return;}
   const playlistUrl=prompt('Paste the YouTube playlist URL to import:');
   if(!playlistUrl)return;
   const id=parseYouTubeId(playlistUrl.trim());
   setStatus('Importing YouTube playlist…');
-  const imported=await youtubeImport(id,key);
+  const imported=await youtubeImport(id);
   imported.sourceUrl=playlistUrl.trim();
   window.dispatchEvent(new CustomEvent('orgmusic:playlist-imported',{detail:imported}));
   setStatus('Imported '+imported.tracks.length+' tracks from YouTube.');
