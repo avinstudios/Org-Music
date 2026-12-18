@@ -566,6 +566,7 @@ body[data-theme=light] .content-card{
    <p id="view-subtitle">Your music, all in one place.</p>
   </div>
   <input class="search" id="search" type="search" placeholder="Search songs or artists…" aria-label="Search music">
+  <button id="import-playlist" class="create-playlist" hidden>⇧ Import playlist</button>
   <button id="create-playlist" class="create-playlist" hidden>＋ New playlist</button>
  </div>
 
@@ -944,6 +945,17 @@ function refreshTracks(){
   $('list-title').textContent='Songs in this playlist';
  }
  if(view==='playlist')$('playlist-play').textContent='▶ Play playlist';
+ if(view==='playlist'&&playlist&&Array.isArray(playlist.importedTracks)){
+  $('playlist-play').hidden=true;
+  $('list-title').textContent='Imported tracks';
+  $('list-count').textContent=playlist.importedTracks.length+' tracks · '+esc(playlist.externalProvider);
+  $('track-list').innerHTML=playlist.importedTracks.map((t,i)=>{
+   const art=t.artwork?'<img src="'+esc(t.artwork)+'" alt="" width="44" height="44" style="object-fit:cover;border-radius:6px">':'<span class="track-index">'+(i+1)+'</span>';
+   return '<div class="track"><div class="track-main">'+art+'<span class="track-info"><strong>'+esc(t.title)+'</strong><small>'+esc(t.artist)+(t.album?' · '+esc(t.album):'')+'</small></span></div><div class="track-actions"><a class="track-action" href="'+esc(t.providerUrl)+'" target="_blank" rel="noopener noreferrer" title="Open on '+esc(t.provider)+'" aria-label="Open on '+esc(t.provider)+'">↗</a></div></div>';
+  }).join('')||'<div class="empty"><strong>No tracks imported</strong>This playlist did not return any available tracks.</div>';
+  return;
+ }
+ $('playlist-play').hidden=false;
  renderList();
 }
 
@@ -1196,7 +1208,7 @@ function renderPlaylistCards(){
    <span class="playlist-cover ${p.id==='liked-songs'?'liked':''}">${p.id==='liked-songs'?'♥':'♫'}</span>
    <span class="playlist-details">
     <strong>${esc(p.name)}</strong>
-    <small>${p.trackIds.length} song${p.trackIds.length===1?'':'s'}${p.builtIn?' · Built in':''}</small>
+    <small>${p.importedTracks? p.importedTracks.length+' imported tracks':p.trackIds.length+' song'+(p.trackIds.length===1?'':'s')+(p.builtIn?' · Built in':'')}</small>
    </span><span>›</span>
   </button>
  `).join('');
@@ -1480,6 +1492,13 @@ async function loadMusiX(){
  refreshTracks();
 }
 
+window.addEventListener('orgmusic:playlist-imported',event=>{
+ const data=event.detail||{};
+ const importedTracks=Array.isArray(data.tracks)?data.tracks:[];
+ const playlist={id:'imported-'+Date.now()+'-'+Math.random().toString(36).slice(2,8),name:data.name||'Imported playlist',trackIds:[],importedTracks,externalProvider:data.provider||'External',externalUrl:data.providerUrl||data.sourceUrl||''};
+ playlists.push(playlist);saveMusicData();view='playlists';activePlaylistId=null;$('search').value='';setActiveNav('playlists');refreshTracks();
+ $('status').textContent='Imported '+importedTracks.length+' tracks into '+playlist.name+'.';
+});
 loadMusiX();
 window.orgMusicFindTrack=(title,artist)=>getAllTracks().find(t=>t.title===title&&t.artist===artist)||getAllTracks().find(t=>t.title===title)||null;
 window.orgMusicPlayTrack=id=>playById(id);
@@ -1498,5 +1517,6 @@ window.orgMusicPlayTrack=id=>playById(id);
 })();
 </script>
 <script src="features.js"></script>
+<script src="playlist-import.js"></script>
 </body>
 </html>
