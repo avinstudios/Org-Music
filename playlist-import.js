@@ -292,7 +292,7 @@
  }
 
  async function importPlaylist(){
-  const choice=prompt('Import a playlist from:\n1. Spotify\n2. YouTube\n\nType Spotify or YouTube.');
+  const choice=prompt('Import from:\n1. Spotify playlist URL\n2. YouTube playlist URL\n3. YouTube account (select multiple playlists)\n\nType Spotify, YouTube, or Account.');
   if(!choice)return;
   try{
    if(choice.trim().toLowerCase()==='spotify')await beginSpotify();
