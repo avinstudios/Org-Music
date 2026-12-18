@@ -896,6 +896,7 @@ function refreshTracks(){
  $('view-title').textContent=titles[view]||'ORG Music';
  $('view-subtitle').textContent=subtitles[view]||'';
  $('create-playlist').hidden=view!=='playlists';
+ $('import-playlist').hidden=view!=='playlists';
  $('playlist-toolbar').hidden=view!=='playlist';
  $('playlist-delete').hidden=activePlaylistId==='liked-songs';
 
