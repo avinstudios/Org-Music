@@ -506,7 +506,7 @@ body[data-theme=light] .content-card{
 </style>
 </head>
 
-<body data-theme="dark">
+<body data-theme="dark" data-start-view="all">
 <div class="app-shell">
 
 <header class="topbar">
@@ -662,7 +662,8 @@ let manifestTracks=[];
 let localTracks=[];
 let tracks=[];
 let currentTrackId=null;
-let view='all';
+let view=document.body.dataset.startView||'all';
+let activePlaylistId=view==='playlist'?new URLSearchParams(location.search).get('id'):null;
 let repeat=false;
 let shuffle=false;
 let activePlaylistId=null;
@@ -752,11 +753,7 @@ function createPlaylist(){
 }
 
 function openPlaylist(id){
- activePlaylistId=id;
- view='playlist';
- setActiveNav('playlists');
- $('search').value='';
- refreshTracks();
+ location.href='playlist.html?id='+encodeURIComponent(id);
 }
 
 function addTrackToPlaylist(trackId){
@@ -1393,22 +1390,16 @@ $('search').oninput=()=>{
 
 document.querySelectorAll('[data-view]').forEach(button=>{
  button.onclick=()=>{
-  view=button.dataset.view;
-  activePlaylistId=null;
-  $('search').value='';
-  setActiveNav(view);
-  refreshTracks();
+  const pages={all:'index.html',musix:'discovery.html',playlists:'playlists.html',local:'local.html'};
+  location.href=pages[button.dataset.view]||'index.html';
  };
 });
+setActiveNav(view);
 
 $('create-playlist').onclick=()=>{
  const created=createPlaylist();
  if(!created)return;
- view='playlists';
- activePlaylistId=null;
- setActiveNav('playlists');
- refreshTracks();
- $('status').textContent='Created playlist '+created.name+'.';
+ location.href='playlists.html';
 };
 
 $('playlist-play').onclick=()=>{
@@ -1421,10 +1412,7 @@ $('playlist-delete').onclick=()=>{
  if(!confirm('Delete "'+playlist.name+'"? Your songs will not be deleted.'))return;
  playlists=playlists.filter(p=>p.id!==activePlaylistId);
  saveMusicData();
- view='playlists';
- activePlaylistId=null;
- setActiveNav('playlists');
- refreshTracks();
+ location.href='playlists.html';
 };
 
 $('add-files').onclick=()=>$('files').click();
