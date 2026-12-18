@@ -29,6 +29,32 @@
  const hash=async value=>b64url(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(value)));
  const setStatus=message=>{const status=$('status');if(status)status.textContent=message;};
 
+ function customDialog({title,description='',placeholder='',choices=null,confirmText='Continue'}){
+  return new Promise(resolve=>{
+   const overlay=document.createElement('div');
+   overlay.style.cssText='position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;padding:18px;background:#000b;backdrop-filter:blur(8px);font:14px system-ui,sans-serif;color:#f6f8f6;';
+   const panel=document.createElement('section');
+   panel.style.cssText='width:min(420px,100%);padding:22px;border-radius:18px;border:1px solid #414941;background:#171b18;box-shadow:0 22px 70px #000a;';
+   const heading=document.createElement('h2');heading.textContent=title;heading.style.cssText='font-size:21px;margin:0 0 7px;';
+   const copy=document.createElement('p');copy.textContent=description;copy.style.cssText='color:#a7b0a9;font-size:12px;margin:0 0 17px;';
+   panel.append(heading,copy);
+   let input=null;
+   if(placeholder){input=document.createElement('input');input.type='url';input.placeholder=placeholder;input.autocomplete='url';input.style.cssText='width:100%;padding:12px;border-radius:10px;border:1px solid #414941;background:#252c27;color:#fff;outline-color:#a855f7;';panel.appendChild(input);}
+   const actions=document.createElement('div');actions.style.cssText='display:flex;gap:9px;justify-content:flex-end;flex-wrap:wrap;margin-top:18px;';
+   const finish=value=>{overlay.remove();resolve(value);};
+   const cancel=document.createElement('button');cancel.textContent='Cancel';cancel.style.cssText='padding:10px 15px;border-radius:22px;background:#303830;color:#fff;border:0;';cancel.onclick=()=>finish(null);actions.appendChild(cancel);
+   if(choices){
+    choices.forEach(choice=>{const button=document.createElement('button');button.textContent=choice.label;button.style.cssText='padding:10px 15px;border-radius:22px;background:#a855f7;color:#fff;border:0;font-weight:700;';button.onclick=()=>finish(choice.value);actions.insertBefore(button,cancel);});
+   }else{
+    const submit=document.createElement('button');submit.textContent=confirmText;submit.style.cssText='padding:10px 15px;border-radius:22px;background:#a855f7;color:#fff;border:0;font-weight:700;';submit.onclick=()=>finish(input?.value.trim()||null);actions.insertBefore(submit,cancel);
+    input?.addEventListener('keydown',event=>{if(event.key==='Enter')submit.click();});
+   }
+   panel.appendChild(actions);overlay.appendChild(panel);overlay.addEventListener('click',event=>{if(event.target===overlay)finish(null);});
+   document.body.appendChild(overlay);if(input)input.focus();
+  });
+ }
+
+
  const parseSpotifyId=input=>{
   let url;
   try{url=new URL(input);}catch(_){throw new Error('Paste a valid Spotify playlist URL.');}
@@ -125,7 +151,7 @@
 
  async function beginSpotify(){
   const config=await getSharedConfig();
-  const playlistUrl=prompt('Paste the Spotify playlist URL to import:');
+  const playlistUrl=await customDialog({title:'Import Spotify playlist',description:'Paste a Spotify playlist link to import it into ORG Music.',placeholder:'https://open.spotify.com/playlist/…'});
   if(!playlistUrl)return;
   const playlistId=parseSpotifyId(playlistUrl.trim());
   const verifier=randomString(32)+randomString(32);
@@ -165,7 +191,7 @@
  }
 
  async function beginYouTube(){
-  const playlistUrl=prompt('Paste the YouTube playlist URL to import:');
+  const playlistUrl=await customDialog({title:'Import YouTube playlist',description:'Paste a public YouTube playlist link.',placeholder:'https://www.youtube.com/playlist?list=…'});
   if(!playlistUrl)return;
   const id=parseYouTubeId(playlistUrl.trim());
   setStatus('Importing YouTube playlist…');
@@ -292,13 +318,13 @@
  }
 
  async function importPlaylist(){
-  const choice=prompt('Import from:\n1. Spotify playlist URL\n2. YouTube playlist URL\n3. YouTube account (select multiple playlists)\n\nType Spotify, YouTube, or Account.');
+  const choice=await customDialog({title:'Import music',description:'Choose where you want to import playlists from.',choices:[{label:'Spotify',value:'spotify'},{label:'YouTube link',value:'youtube'},{label:'YouTube account',value:'account'}]});
   if(!choice)return;
   try{
    if(choice.trim().toLowerCase()==='spotify')await beginSpotify();
    else if(choice.trim().toLowerCase()==='youtube')await beginYouTube();
    else if(['account','youtube account','3'].includes(choice.trim().toLowerCase()))await importYoutubeAccount();
-   else alert('Please enter Spotify, YouTube, or Account.');
+   
   }catch(error){setStatus('Playlist import failed: '+error.message);}
  }
 
