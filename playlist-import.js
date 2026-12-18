@@ -28,7 +28,7 @@
  };
  const parseYouTubeId=input=>{
   const url=new URL(input);
-  if(!['youtube.com','www.youtube.com','m.youtube.com','youtu.be'].includes(url.hostname))throw new Error('Paste a YouTube playlist URL.');
+  if(!['youtube.com','www.youtube.com','m.youtube.com','music.youtube.com','youtu.be'].includes(url.hostname))throw new Error('Paste a YouTube playlist URL.');
   const id=url.searchParams.get('list');
   if(!id)throw new Error('That YouTube link does not contain a playlist ID.');
   return id;
@@ -46,7 +46,7 @@
     if(details.ok)meta=info;
    }
    (data.items||[]).forEach(item=>{
-    const t=item.track;
+    const t=item.track||item.item;
     if(!t||!t.id)return;
     tracks.push({
      id:'spotify-'+t.id,title:t.name||'Unknown track',
