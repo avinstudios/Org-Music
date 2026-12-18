@@ -503,6 +503,8 @@ body[data-theme=light] .content-card{
 @media(prefers-reduced-motion:reduce){
  *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
 }
+
+.legal-links{display:flex;flex-wrap:wrap;gap:14px;margin:22px 0 10px;padding-top:14px;border-top:1px solid var(--line);font-size:11px}.legal-links a{color:var(--muted);text-decoration:none}.legal-links a:hover{color:var(--ink);text-decoration:underline}
 </style>
 </head>
 
@@ -599,6 +601,8 @@ body[data-theme=light] .content-card{
   <div class="empty"><strong>Getting your music ready…</strong>Your library will appear here.</div>
  </div>
 
+
+ <div class="legal-links" aria-label="Legal information"><a href="terms.html">Terms of Service</a><a href="privacy.html">Privacy Policy</a><a href="application-tos.html">Application ToS</a></div>
  <p class="footer-note" id="status">Loading the ORG Music library…</p>
 </main>
 </div>
