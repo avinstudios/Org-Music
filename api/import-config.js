@@ -1,5 +1,5 @@
 // Public Spotify OAuth client ID only. Never return server secrets here.
-export default function handler(req, res) {
+module.exports = function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
   if (req.method !== 'GET') return res.status(405).json({ error: 'Method not allowed' });
   const spotifyClientId = process.env.SPOTIFY_CLIENT_ID;
